@@ -1,0 +1,37 @@
+# Local environments and build output
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Credentials and local research data
+.env
+literature/
+scratch/
+
+# Local-only test, development and replay material
+tests/
+dev/
+crosscheck/
+dac.toml
+.dac/
+
+# Local agent instructions and working records
+AGENTS.md
+CLAUDE.md
+.agents/
+MEMORY.md
+howitworks.md
+finalplan.md
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.log

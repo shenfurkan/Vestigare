@@ -1,0 +1,1 @@
+"""Vestigare acquisition responsibility package."""

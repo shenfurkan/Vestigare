@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vestigare"
+dynamic = ["version"]
+description = "Independent literature discovery, source acquisition and reading"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=4.9.0",
+    "click>=8.0.0",
+    "urllib3>=2.0.0",
+    "pdfminer.six>=20231228",
+    "pathvalidate>=3.2.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+sciverse = ["sciverse==0.14.3"]
+playwright = ["playwright>=1.40.0", "playwright-stealth>=2.0.3"]
+# Local checks only; test files and replay receipts are not distributed.
+dev = ["pytest==9.1.1", "pytest-mock==3.16.0", "pytest-xdist==3.8.0"]
+quality = ["ruff==0.16.9"]
+
+[project.scripts]
+vestigare = "vestigare.cli.__main__:main"
+
+[tool.setuptools]
+license-files = ["LICENSE"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.dynamic]
+version = { attr = "vestigare.__version__" }
+
+[tool.pytest.ini_options]
+# Local test layout. tests/ is intentionally excluded from version control.
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+markers = [
+    "network: tests requiring live network or browser (deselect with -m 'not network')",
+]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+# Defect classes only, matching the conservative selection used by the
+# surrounding research code; modernization/style families are deliberately
+# not enabled because they would churn reviewed scientific code.
+select = [
+    "E4", "E7", "E9", "F",
+    "B",
+    "ISC",
+    "LOG",
+    "PLE",
+    "DTZ",
+    "A",
+    "EXE",
+    "INT",
+    "PIE",
+    "FURB",
+    "RSE",
+    "NPY",
+    "PLW1510",
+]
+ignore = ["B905"]

@@ -1,0 +1,1 @@
+"""Vestigare reading responsibility package."""

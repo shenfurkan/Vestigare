@@ -1,0 +1,1 @@
+"""Vestigare discovery responsibility package."""
