@@ -4,6 +4,20 @@
   <img src="docs/assets/vestigare.JPG" alt="Vestigare" width="900">
 </p>
 
+## Install
+
+Requires Python 3.12 or newer.
+
+```bash
+git clone https://github.com/shenfurkan/Vestigare.git
+cd Vestigare
+uv tool install --editable .
+vestigare --version
+```
+
+Add `[sciverse]` for Sciverse commands. See [Install details](#install-details)
+for PyPI, browser and development setups.
+
 Vestigare is a standalone command line and Python toolkit for literature work
 in space science and astronomy. It searches public metadata catalogs, resolves
 and downloads papers, verifies citation records, expands citation graphs,
@@ -21,7 +35,7 @@ supported interface is the CLI.
 ## Contents
 
 - [Scope and integrity rules](#scope-and-integrity-rules)
-- [Install](#install)
+- [Install details](#install-details)
 - [First steps for an agent](#first-steps-for-an-agent)
 - [Command map](#command-map)
 - [Credentials, endpoints and settings](#credentials-endpoints-and-settings)
@@ -58,21 +72,21 @@ supported interface is the CLI.
 - Secrets are read from environment variables or a `.env` file. They are never
   printed, written to records or placed in command arguments.
 
-## Install
+## Install details
 
-Vestigare is a command line tool implemented in Python. The package exists so
-the command can be installed with standard Python tooling. Users do not need to
+Vestigare is a command line tool implemented in Python. Users do not need to
 import it. The installed command is `vestigare`.
 
 Vestigare requires Python 3.12 or newer.
 
+### After publication
+
 Install it as an isolated CLI, not into a project environment:
 
 ```bash
-uv tool install --editable ".[sciverse]"   # this checkout
-uv tool install "vestigare[sciverse]"      # after publication
+uv tool install "vestigare[sciverse]"      # uv
 pipx install "vestigare[sciverse]"         # pipx alternative
-pip install "vestigare[sciverse]"           # into an environment you manage
+pip install "vestigare[sciverse]"          # into an environment you manage
 ```
 
 `uv tool` and `pipx` create their own environment and put the command on
