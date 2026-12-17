@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import hashlib
 import importlib.util
 import os
-from dotenv import dotenv_values
+from vestigare.config import stored_credentials
 import vestigare.providers.ads as ads
 from vestigare.providers.catalogs import (
     ARXIV_API,
@@ -18,12 +18,12 @@ from vestigare.providers.sciverse import SCIVERSE_API_BASE, get_sciverse_token
 def _timestamp() -> str:
     return datetime.now(timezone.utc).isoformat()
 
-def _credentials(dotenv_path=None) -> dict:
-    # Resolve all exported aliases before reading file aliases. Loading the file
-    # into os.environ could let its primary name beat an exported fallback name.
-    file_values = dotenv_values(dotenv_path or ads.DEFAULT_DOTENV_PATH)
+def _credentials() -> dict:
+    # Resolve all exported aliases before stored ones. Loading the store into
+    # os.environ could let its primary name beat an exported fallback name.
+    file_values = stored_credentials()
     try:
-        sciverse_token = get_sciverse_token(dotenv_path)
+        sciverse_token = get_sciverse_token()
     except RuntimeError:
         sciverse_token = None
     names = ads.token_names()
@@ -36,9 +36,9 @@ def _credentials(dotenv_path=None) -> dict:
     values.update({"ads": exported or from_file, "sciverse": sciverse_token, "semantic_scholar": s2_key})
     return {name: value.strip() if value and value.strip() else None for name, value in values.items()}
 
-def literature_providers(*, dotenv_path=None) -> dict:
+def literature_providers() -> dict:
     """Report local readiness without network calls or revealing credentials."""
-    credentials = _credentials(dotenv_path)
+    credentials = _credentials()
     try:
         sciverse_installed = importlib.util.find_spec("sciverse") is not None
     except (ImportError, ValueError):

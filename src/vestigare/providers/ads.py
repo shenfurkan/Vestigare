@@ -2,20 +2,16 @@
 
 from __future__ import annotations
 
-from vestigare.config import DEFAULT_DOTENV_PATH as _PACKAGE_DOTENV_PATH
-
 import json
 import math
 import os
-from pathlib import Path
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
-from dotenv import load_dotenv
-
+from vestigare.config import load_stored_credentials
 from vestigare.identifiers.doi import DOI_PATTERN, normalize_doi
 from vestigare.providers.headers import get_default_headers
 
@@ -60,7 +56,6 @@ ADS_SEARCH_FIELDS = [
 ]
 ADS_SOURCE_FIELDS = ["bibcode", "doi", "esources", "identifier", "property"]
 ADS_INSPECT_FIELDS = ADS_SEARCH_FIELDS + ["abstract", "keyword"]
-DEFAULT_DOTENV_PATH = _PACKAGE_DOTENV_PATH
 ADS_BIBCODE_PATTERN = re.compile(r"\d{4}[A-Za-z0-9.&]{15}")
 
 
@@ -84,8 +79,8 @@ def token_names() -> Tuple[str, ...]:
     return ("ADS_API_TOKEN", "ADS_TOKEN", "SCIX_API_TOKEN")
 
 
-def get_ads_token(dotenv_path: Optional[Path] = None) -> str:
-    """Read the exported token, then the repository-root ``.env``.
+def get_ads_token() -> str:
+    """Read the exported token, then the keys saved by ``vestigare login``.
 
     The ADS and SciX services issue their own tokens; ``SPF_ADS_BASE`` selects
     which name is consulted first without hiding a configured fallback.
@@ -93,7 +88,7 @@ def get_ads_token(dotenv_path: Optional[Path] = None) -> str:
     names = token_names()
     token = next((os.environ[name] for name in names if os.environ.get(name)), None)
     if not token:
-        load_dotenv(dotenv_path=dotenv_path or DEFAULT_DOTENV_PATH, override=False)
+        load_stored_credentials()
         token = next((os.environ[name] for name in names if os.environ.get(name)), None)
     if not token:
         raise RuntimeError(f"NASA ADS/SciX authentication requires {' or '.join(names)}")
@@ -107,7 +102,6 @@ def query_ads(
     sort: str = ADS_SORTS["citations"],
     start: int = DEFAULT_ADS_START,
     token: Optional[str] = None,
-    dotenv_path: Optional[Path] = None,
     timeout: float = ADS_REQUEST_TIMEOUT_SECONDS,
 ) -> Dict[str, Any]:
     """Run one authenticated NASA ADS query and return its decoded response."""
@@ -131,7 +125,7 @@ def query_ads(
         f"{ADS_SEARCH_API}?{urllib.parse.urlencode(params)}",
         headers={
             **get_default_headers(),
-            "Authorization": f"Bearer {token or get_ads_token(dotenv_path)}",
+            "Authorization": f"Bearer {token or get_ads_token()}",
             "Accept": "application/json",
         },
     )
@@ -160,7 +154,6 @@ def search_ads(
     rows: int = DEFAULT_ADS_ROWS,
     start: int = DEFAULT_ADS_START,
     token: Optional[str] = None,
-    dotenv_path: Optional[Path] = None,
     timeout: float = ADS_REQUEST_TIMEOUT_SECONDS,
 ) -> Dict[str, Any]:
     """Search ADS and return the result count and paper records."""
@@ -173,7 +166,6 @@ def search_ads(
         sort=ADS_SORTS[sort],
         start=start,
         token=token,
-        dotenv_path=dotenv_path,
         timeout=timeout,
     )
     response = payload["response"]
@@ -186,7 +178,6 @@ def search_ads(
 def inspect_ads(
     bibcode: str,
     token: Optional[str] = None,
-    dotenv_path: Optional[Path] = None,
 ) -> Optional[Dict[str, Any]]:
     """Fetch one ADS record by bibcode; return ``None`` when it is not found."""
     if not isinstance(bibcode, str) or not bibcode.strip():
@@ -198,7 +189,6 @@ def inspect_ads(
         rows=ADS_LOOKUP_ROWS,
         sort=ADS_SORTS["relevance"],
         token=token,
-        dotenv_path=dotenv_path,
     )
     docs = payload["response"]["docs"]
     return docs[0] if docs else None
@@ -207,7 +197,6 @@ def inspect_ads(
 def export_bibtex(
     bibcode: str,
     token: Optional[str] = None,
-    dotenv_path: Optional[Path] = None,
 ) -> str:
     """Export an ADS BibTeX record for one bibcode using the authenticated API."""
     if not isinstance(bibcode, str) or not ADS_BIBCODE_PATTERN.fullmatch(bibcode.strip()):
@@ -217,7 +206,7 @@ def export_bibtex(
         data=json.dumps({"bibcode": [bibcode.strip()]}).encode("utf-8"),
         headers={
             **get_default_headers(),
-            "Authorization": f"Bearer {token or get_ads_token(dotenv_path)}",
+            "Authorization": f"Bearer {token or get_ads_token()}",
             "Content-Type": "application/json",
         },
     )

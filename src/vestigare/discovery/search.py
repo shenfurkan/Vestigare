@@ -189,7 +189,7 @@ def _execute(directory: Path, request: dict, credentials: dict, scopes: dict, re
         write_json(directory / "results.json", result)
         return result
 
-def search_literature(query: str, *, output_dir=LITERATURE_DEFAULT_OUTPUT, limit=LITERATURE_DEFAULT_LIMIT, year_from=None, year_to=None, timeout=LITERATURE_DEFAULT_TIMEOUT_SECONDS, providers=None, sort="relevance", profile="general", venues=(), page=1, refresh=False, dotenv_path=None) -> dict:
+def search_literature(query: str, *, output_dir=LITERATURE_DEFAULT_OUTPUT, limit=LITERATURE_DEFAULT_LIMIT, year_from=None, year_to=None, timeout=LITERATURE_DEFAULT_TIMEOUT_SECONDS, providers=None, sort="relevance", profile="general", venues=(), page=1, refresh=False) -> dict:
     """Search federated metadata catalogs; preserve provider outcomes and cache identity.
 
     ``limit`` is per provider; ``page`` selects the provider page (1-based) and
@@ -208,16 +208,16 @@ def search_literature(query: str, *, output_dir=LITERATURE_DEFAULT_OUTPUT, limit
     # A provider selection is a set. Reordering CLI flags must not create a
     # different cache partition or a duplicate remote search.
     providers = tuple(name for name in LITERATURE_PROVIDERS if name in providers)
-    credentials = _credentials(dotenv_path)
+    credentials = _credentials()
     scopes = _scopes(credentials)
     request = {"query": query.strip(), "limit": limit, "year_from": year_from, "year_to": year_to, "providers": list(providers), "sort": sort, "profile": profile, "venues": list(venues), "page": page}
     partition = {"request": request, "auth_scopes": {name: scopes[name] for name in providers}}
     identity = hashlib.sha256(json.dumps(partition, sort_keys=True).encode("utf-8")).hexdigest()[:24]
     suffix = f"-{uuid.uuid4().hex[:12]}" if refresh else ""
     directory = Path(output_dir).resolve() / f"search-{identity}{suffix}"
-    return _execute(directory, request, credentials, scopes, literature_providers(dotenv_path=dotenv_path), timeout)
+    return _execute(directory, request, credentials, scopes, literature_providers(), timeout)
 
-def resume_literature(run_directory, *, dotenv_path=None) -> dict:
+def resume_literature(run_directory) -> dict:
     """Resume only this recorded search; completed providers are not rerun."""
     directory = Path(run_directory).resolve()
     manifest = read_json(directory / "manifest.json")
@@ -233,5 +233,5 @@ def resume_literature(run_directory, *, dotenv_path=None) -> dict:
         _validate(request["query"], request["limit"], request["year_from"], request["year_to"], timeout, request["providers"], request.get("sort", "relevance"), profile, request.get("page", 1))
     except (KeyError, TypeError) as exc:
         raise RuntimeError("Incomplete literature manifest") from exc
-    credentials = _credentials(dotenv_path)
-    return _execute(directory, request, credentials, _scopes(credentials), literature_providers(dotenv_path=dotenv_path), timeout)
+    credentials = _credentials()
+    return _execute(directory, request, credentials, _scopes(credentials), literature_providers(), timeout)

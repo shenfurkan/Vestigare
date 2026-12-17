@@ -16,16 +16,14 @@ from urllib.parse import urlsplit
 import zipfile
 import zlib
 
-from dotenv import load_dotenv
 from requests import RequestException, Response, Session
 from requests.utils import get_environ_proxies
 
 from vestigare.documents.paths import ensure_unique, sanitize_filename
-from vestigare.config import DEFAULT_DOTENV_PATH as _PACKAGE_DOTENV_PATH
+from vestigare.config import load_stored_credentials
 from vestigare.providers.http import http_session
 
 MINERU_DEFAULT_API_URL = "https://mineru.net/api"
-MINERU_DEFAULT_DOTENV_PATH = _PACKAGE_DOTENV_PATH
 MINERU_CONNECT_TIMEOUT_SECONDS = 10
 MINERU_REQUEST_TIMEOUT_SECONDS = 60
 MINERU_TRANSFER_TIMEOUT_SECONDS = 300
@@ -39,14 +37,11 @@ class MinerUAPIError(RuntimeError):
     """A remote MinerU request failed or returned an invalid result."""
 
 
-def get_mineru_api_key(dotenv_path: Path | None = None) -> str:
+def get_mineru_api_key() -> str:
     """Resolve the configured MinerU key without exposing it to logs or files."""
     key = os.environ.get("MINERU_API_TOKEN") or os.environ.get("MINERU_API_KEY")
     if not key:
-        load_dotenv(
-            dotenv_path=dotenv_path or MINERU_DEFAULT_DOTENV_PATH,
-            override=False,
-        )
+        load_stored_credentials()
         key = os.environ.get("MINERU_API_TOKEN") or os.environ.get("MINERU_API_KEY")
     if not key or not key.strip():
         raise RuntimeError(
@@ -230,7 +225,6 @@ def convert_pdf_to_latex(
     output_dir: str | Path,
     api_key: str | None = None,
     api_url: str | None = None,
-    dotenv_path: Path | None = None,
     model_version: str = "pipeline",
     is_ocr: bool = False,
     enable_formula: bool = True,
@@ -254,7 +248,7 @@ def convert_pdf_to_latex(
     if "latex" not in formats or any(fmt not in ("latex", "docx", "html") for fmt in formats):
         raise ValueError("MinerU extra_formats must include 'latex' and may add 'docx' or 'html'")
 
-    key = (api_key or "").strip() or get_mineru_api_key(dotenv_path)
+    key = (api_key or "").strip() or get_mineru_api_key()
     base_url = (api_url or os.environ.get("MINERU_API_URL") or MINERU_DEFAULT_API_URL).rstrip("/")
     scheme, hostname, _ = _origin(base_url)
     if scheme != "https":

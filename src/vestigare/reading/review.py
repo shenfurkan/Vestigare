@@ -244,7 +244,6 @@ def review_literature(
     mode="balanced",
     timeout=LITERATURE_DEFAULT_TIMEOUT_SECONDS,
     refresh=False,
-    dotenv_path=None,
 ) -> dict:
     """Record a cited evidence pack for one public literature question.
 
@@ -264,7 +263,7 @@ def review_literature(
         "context_max_calls": REVIEW_MAX_CONTEXT_CALLS,
         "content_recovery": "retained-full-source-v1",
     }
-    token = get_sciverse_token(dotenv_path)
+    token = get_sciverse_token()
     scope = _scopes({"sciverse": token})["sciverse"]
     partition = {"request": request, "auth_scope": scope}
     identity = hashlib.sha256(json.dumps(partition, sort_keys=True).encode("utf-8")).hexdigest()[:24]

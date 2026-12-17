@@ -2,24 +2,20 @@
 
 from __future__ import annotations
 
-from vestigare.config import DEFAULT_DOTENV_PATH as _PACKAGE_DOTENV_PATH
-
 import asyncio
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import math
 import os
 from urllib.parse import urlparse
-from pathlib import Path
 import random
 import re
 import time
 from typing import Any, Optional
 
-from dotenv import dotenv_values
+from vestigare.config import stored_credentials
 
 SCIVERSE_API_BASE = "https://api.sciverse.space"
-SCIVERSE_DEFAULT_DOTENV_PATH = _PACKAGE_DOTENV_PATH
 SCIVERSE_MAX_ATTEMPTS = 3
 SCIVERSE_MAX_RETRY_WAIT_SECONDS = 10.0
 # Retry transient HTTP failures, not permanent request/access errors or no matches.
@@ -148,7 +144,7 @@ async def call_with_retry(operation, *, timeout: Optional[float] = None) -> Any:
     raise AssertionError("unreachable")
 
 
-def get_sciverse_token(dotenv_path: Optional[Path] = None) -> str:
+def get_sciverse_token() -> str:
     """Resolve TOKEN/KEY aliases, with all exported values before file values.
 
     Reading the file does not populate ``os.environ``: a file token must not
@@ -159,13 +155,13 @@ def get_sciverse_token(dotenv_path: Optional[Path] = None) -> str:
         token = os.environ.get(name)
         if token and token.strip():
             return token.strip()
-    file_values = dotenv_values(dotenv_path or SCIVERSE_DEFAULT_DOTENV_PATH)
+    file_values = stored_credentials()
     for name in names:
         token = file_values.get(name)
         if token and token.strip():
             return token.strip()
     raise RuntimeError(
-        "Sciverse requires SCIVERSE_API_TOKEN or SCIVERSE_API_KEY in the environment or root .env"
+        "Sciverse requires SCIVERSE_API_TOKEN or SCIVERSE_API_KEY in the environment or `vestigare login`"
     )
 
 
@@ -173,11 +169,10 @@ def create_sciverse_client(
     *,
     token: Optional[str] = None,
     base_url: Optional[str] = None,
-    dotenv_path: Optional[Path] = None,
     timeout: Optional[float] = None,
 ) -> Any:
     """Create the official async SDK client with Vestigare credential policy."""
-    resolved_token = token.strip() if token and token.strip() else get_sciverse_token(dotenv_path)
+    resolved_token = token.strip() if token and token.strip() else get_sciverse_token()
     try:
         from sciverse import AgentToolsClient
     except ImportError as exc:
@@ -204,7 +199,6 @@ async def call_sciverse(
     *,
     token: Optional[str] = None,
     base_url: Optional[str] = None,
-    dotenv_path: Optional[Path] = None,
     timeout: Optional[float] = None,
     **parameters: Any,
 ) -> Any:
@@ -219,7 +213,7 @@ async def call_sciverse(
     if tool not in SCIVERSE_TOOLS:
         raise ValueError(f"Unsupported Sciverse tool: {tool}")
     async with create_sciverse_client(
-        token=token, base_url=base_url, dotenv_path=dotenv_path, timeout=timeout
+        token=token, base_url=base_url, timeout=timeout
     ) as client:
         return await getattr(client, tool)(**parameters)
 

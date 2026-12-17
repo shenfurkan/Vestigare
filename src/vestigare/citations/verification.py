@@ -77,14 +77,14 @@ def _crossref(doi: str, timeout: float) -> dict:
     }
 
 
-def _ads(identifier_type: str, identifier: str, timeout: float, dotenv_path=None) -> dict:
+def _ads(identifier_type: str, identifier: str, timeout: float) -> dict:
     if identifier_type == "doi":
         query = f'doi:"{identifier}"'
     elif identifier_type == "bibcode":
         query = f'bibcode:"{identifier}"'
     else:
         query = f'identifier:"arXiv:{re.sub(r"v\d+$", "", identifier)}"'
-    token = ads.get_ads_token(dotenv_path)
+    token = ads.get_ads_token()
     response = ads.search_ads(query, sort="relevance", rows=1, token=token, timeout=timeout)
     docs = response["docs"]
     if not docs:
@@ -130,7 +130,7 @@ def _arxiv(arxiv_id: str, timeout: float) -> dict:
     }
 
 
-def verify_paper(identifier, *, timeout=VERIFY_TIMEOUT_SECONDS, dotenv_path=None) -> dict:
+def verify_paper(identifier, *, timeout=VERIFY_TIMEOUT_SECONDS) -> dict:
     """Verify one exact identifier across Crossref, ADS/SciX, and arXiv."""
     if not isinstance(identifier, str) or not identifier.strip():
         raise ValueError("Verification identifier must not be empty")
@@ -176,12 +176,12 @@ def verify_paper(identifier, *, timeout=VERIFY_TIMEOUT_SECONDS, dotenv_path=None
         result["sources"]["crossref"] = {"status": "skipped", "reason": "requires a DOI"}
 
     try:
-        ads.get_ads_token(dotenv_path)
+        ads.get_ads_token()
     except RuntimeError:
         result["sources"]["ads"] = {"status": "skipped", "reason": "missing or invalid ADS/SciX token"}
     else:
         try:
-            ads_record = _ads(identifier_type, value, timeout, dotenv_path)
+            ads_record = _ads(identifier_type, value, timeout)
         except (OSError, ValueError, SyntaxError, RuntimeError) as exc:
             # A configured token means a failure here is a provider failure, not
             # a skipped source; record it as deferred so it cannot read as absent.

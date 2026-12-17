@@ -69,7 +69,7 @@ supported interface is the CLI.
 - Search and verification records carry `claim_eligible: false`.
 - Papers, indexes, caches and research records are left in place. Vestigare
   reads and writes them where the research root already keeps them.
-- Secrets are read from environment variables or a `.env` file. They are never
+- Secrets come from `vestigare login` or environment variables. They are never
   printed, written to records or placed in command arguments.
 
 ## Install details
@@ -115,7 +115,7 @@ The `dev` and `quality` extras support local checks. Test files and replay
 receipts are not part of the distributed tree.
 
 Base dependencies are `requests`, `beautifulsoup4`, `lxml`, `click`, `urllib3`,
-`pdfminer.six`, `pathvalidate` and `python-dotenv`.
+`pdfminer.six` and `pathvalidate`.
 
 ```bash
 vestigare --version
@@ -184,10 +184,11 @@ parsed without filtering.
 
 ## Credentials, endpoints and settings
 
-Credentials are read from the process environment first. If a value is missing,
-Vestigare reads the nearest `.env`: the current working directory, otherwise the
-project root. Exported values always win over file values. Sciverse file reads
-do not populate the process environment.
+Run `vestigare login` once: it asks for each key without showing it and keeps
+them in `~/.vestigare/credentials.json`, readable by you only. An exported
+environment variable of the same name always wins, which is how servers and CI
+pass keys. `vestigare login --status` shows which keys are set and where from,
+never their values. No `.env` file is read.
 
 | Provider | Credential names, in order | Default endpoint |
 | --- | --- | --- |
@@ -867,13 +868,11 @@ units and table cells against the page image.
 #### MinerU API key
 
 Create an account at <https://mineru.net>, open the hosted API management page
-linked from <https://mineru.net/apiManage/docs>, and issue a token. Put it in the
-environment or the nearest `.env`:
+linked from <https://mineru.net/apiManage/docs>, and issue a token. Save it with
+`vestigare login`, or export it:
 
 ```bash
 export MINERU_API_TOKEN='...'
-# or
-MINERU_API_KEY='...'
 ```
 
 The client checks `MINERU_API_TOKEN` first, then `MINERU_API_KEY`. Never place the

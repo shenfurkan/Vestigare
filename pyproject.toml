@@ -17,7 +17,6 @@ dependencies = [
     "urllib3>=2.0.0",
     "pdfminer.six>=20231228",
     "pathvalidate>=3.2.0",
-    "python-dotenv>=1.0.1",
 ]
 
 [project.optional-dependencies]

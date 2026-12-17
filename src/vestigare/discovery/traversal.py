@@ -49,7 +49,6 @@ def snowball_literature(
     limit=25,
     output_dir=LITERATURE_DEFAULT_OUTPUT,
     timeout=LITERATURE_DEFAULT_TIMEOUT_SECONDS,
-    dotenv_path=None,
 ) -> dict:
     """Record one citation-graph expansion around an exact seed identifier."""
     if direction not in SNOWBALL_DIRECTIONS:
@@ -65,7 +64,7 @@ def snowball_literature(
         "sort": _DIRECTION_SORT[direction], "profile": "general", "venues": [],
     }
     seed_query = _seed_query(seed)
-    token = ads.get_ads_token(dotenv_path)
+    token = ads.get_ads_token()
     scope = _scopes({"ads": token})["ads"]
     partition = {"request": request, "auth_scope": scope}
     identity = hashlib.sha256(json.dumps(partition, sort_keys=True).encode("utf-8")).hexdigest()[:24]

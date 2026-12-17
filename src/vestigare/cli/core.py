@@ -2,6 +2,7 @@ import logging
 import sys
 import click
 from vestigare import __version__
+from vestigare.config import load_stored_credentials
 from vestigare.local.click_cli import local_command
 
 
@@ -34,6 +35,7 @@ def _setup_logging(verbose: bool, quiet: bool):
 def cli(ctx, verbose, quiet):
     _setup_logging(verbose, quiet)
     ctx.ensure_object(dict)
+    ctx.obj["stored_credentials"] = load_stored_credentials()
     ctx.obj["verbose"] = verbose
     ctx.obj["quiet"] = quiet
 

@@ -6,17 +6,51 @@ from typing import Dict, Any
 
 logger = logging.getLogger(__name__)
 
-
-def _default_dotenv_path() -> Path:
-    """Prefer the working directory's .env so retained research roots keep working."""
-    local = Path.cwd() / ".env"
-    return local if local.is_file() else Path(__file__).resolve().parents[2] / ".env"
-
-
-DEFAULT_DOTENV_PATH = _default_dotenv_path()
-
 CONFIG_DIR = Path.home() / ".vestigare"
 CONFIG_FILE = CONFIG_DIR / "config.json"
+CREDENTIALS_FILE = CONFIG_DIR / "credentials.json"
+
+# Keys `vestigare login` asks for; the first three are the ones the providers need most.
+CREDENTIAL_NAMES = (
+    "SCIX_API_TOKEN",
+    "SCIVERSE_API_TOKEN",
+    "MINERU_API_TOKEN",
+    "CORE_API_KEY",
+    "SEMANTIC_SCHOLAR_API_KEY",
+    "OPENALEX_API_KEY",
+)
+
+
+def stored_credentials() -> Dict[str, str]:
+    """Keys saved by ``vestigare login``; an exported variable of the same name wins at each use."""
+    try:
+        data = json.loads(CREDENTIALS_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{CREDENTIALS_FILE} must hold a JSON object")
+    return {name: value for name, value in data.items() if isinstance(value, str) and value.strip()}
+
+
+def load_stored_credentials() -> set:
+    """Fill unset environment names from the stored keys; exported values win. Returns the filled names."""
+    filled = set()
+    for name, value in stored_credentials().items():
+        if not os.environ.get(name):
+            os.environ[name] = value
+            filled.add(name)
+    return filled
+
+
+def save_credentials(values: Dict[str, str]) -> None:
+    """Write the keys readable by their owner only, replacing the file atomically."""
+    CONFIG_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(CONFIG_DIR, 0o700)
+    temporary = CREDENTIALS_FILE.with_suffix(".json.tmp")
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        json.dump(values, handle, indent=2)
+    os.replace(temporary, CREDENTIALS_FILE)
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "email": None,
