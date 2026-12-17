@@ -10,15 +10,8 @@ CONFIG_DIR = Path.home() / ".vestigare"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 CREDENTIALS_FILE = CONFIG_DIR / "credentials.json"
 
-# Keys `vestigare login` asks for; the first three are the ones the providers need most.
-CREDENTIAL_NAMES = (
-    "SCIX_API_TOKEN",
-    "SCIVERSE_API_TOKEN",
-    "MINERU_API_TOKEN",
-    "CORE_API_KEY",
-    "SEMANTIC_SCHOLAR_API_KEY",
-    "OPENALEX_API_KEY",
-)
+# Keys `vestigare login` asks for: one per provider that needs an account.
+CREDENTIAL_NAMES = ("SCIX_API_TOKEN", "SCIVERSE_API_TOKEN", "MINERU_API_TOKEN")
 
 
 def stored_credentials() -> Dict[str, str]:

@@ -4,19 +4,39 @@
   <img src="docs/assets/vestigare.JPG" alt="Vestigare" width="900">
 </p>
 
-## Install
+## How to install
 
-Requires Python 3.12 or newer.
+1. Install `uv`, if you do not have it (it also provides Python 3.12 or newer):
 
-```bash
-git clone https://github.com/shenfurkan/Vestigare.git
-cd Vestigare
-uv tool install --editable .
-vestigare --version
-```
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
 
-Add `[sciverse]` for Sciverse commands. See [Install details](#install-details)
-for PyPI, browser and development setups.
+2. Install Vestigare:
+
+   ```bash
+   uv tool install "vestigare[sciverse] @ git+https://github.com/shenfurkan/Vestigare.git"
+   ```
+
+3. Save your keys:
+
+   ```bash
+   vestigare login
+   ```
+
+   It asks for your SciX/ADS, Sciverse and MinerU keys one at a time and says
+   where to get each. After you paste a key it shows how many characters
+   arrived, checks the key with the provider and saves it only if accepted.
+   Type `skip` for a provider you do not use.
+
+4. Try it:
+
+   ```bash
+   vestigare ads search "period aliases TESS monotransits"
+   ```
+
+To update later: `uv tool upgrade vestigare`. Browser and development setups are
+in [Install details](#install-details).
 
 Vestigare is a standalone command line and Python toolkit for literature work
 in space science and astronomy. It searches public metadata catalogs, resolves
@@ -184,8 +204,9 @@ parsed without filtering.
 
 ## Credentials, endpoints and settings
 
-Run `vestigare login` once: it asks for each key without showing it and keeps
-them in `~/.vestigare/credentials.json`, readable by you only. An exported
+Run `vestigare login` once: it asks for each key without showing it, confirms
+what was pasted, checks it with the provider and keeps accepted keys in
+`~/.vestigare/credentials.json`, readable by you only. An exported
 environment variable of the same name always wins, which is how servers and CI
 pass keys. `vestigare login --status` shows which keys are set and where from,
 never their values. No `.env` file is read.
